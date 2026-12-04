@@ -1,0 +1,5 @@
+item_id,name,category,list_price,unit_cost,min_margin_pct,lead_days,priced_at_list_in_contracts
+SP-FILTER,AHU filter set,spares,4500,2400,25,1,no
+SP-EXPVALVE,Expansion valve,spares,12000,7000,25,2,no
+SP-FANMOTOR,Condenser fan motor,spares,18500,11500,25,3,no
+SP-R134A,Refrigerant R-134a cylinder,spares,14000,9800,25,1,yes

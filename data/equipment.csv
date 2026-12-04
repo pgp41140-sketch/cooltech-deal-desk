@@ -1,0 +1,5 @@
+item_id,name,category,capacity_tr,list_price,unit_cost,min_margin_pct,warranty_months,lead_time_weeks
+EQ-AHU-10K,"Air Handling Unit, 10,000 CFM",equipment,25,650000,460000,20,12,6
+EQ-CHL-100,"Screw chiller compressor, 100 TR",equipment,100,980000,710000,20,12,8
+EQ-CT-150,"Cooling tower, 150 TR",equipment,150,420000,290000,20,12,5
+EQ-FCU,Fan coil unit,equipment,1.5,38000,25000,20,12,2

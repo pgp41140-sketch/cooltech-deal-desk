@@ -1,0 +1,7 @@
+.env
+.venv/
+.chroma/
+__pycache__/
+.pytest_cache/
+settings/
+outputs/

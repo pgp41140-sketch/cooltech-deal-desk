@@ -1,0 +1,21 @@
+customer_id,name,industry,city,years_as_customer,installed_base_tr,installed_equipment,current_amc,amc_tr,amc_expiry,annual_spares_spend,equipment_revenue_last_3y,orders_last_3y,payment_behaviour,avg_days_to_pay,churn_risk,primary_value,notes
+C001,Cipla,pharma,Goa,6,200,"2x chiller 100 TR (2019), 6x AHU",None,0,,180000,4200000,4,prompt,28,medium,uptime,New sterile block; demo account
+C002,Yotta Data Services,data_centre,Navi Mumbai,4,600,"4x chiller 150 TR, 20x CRAH",Premium,600,2027-03-31,650000,9800000,6,prompt,25,low,uptime,Tier III site; 4-hour SLA critical
+C003,Apollo Hospitals,hospital,Chennai,8,250,"2x chiller 100 TR, 8x AHU",Comprehensive,250,2027-01-15,220000,2100000,3,average,41,low,support,Renewal due soon
+C004,Phoenix Marketcity,retail_mall,Bengaluru,3,400,"3x chiller 150 TR, 2x cooling tower",Basic,400,2026-12-31,90000,1500000,2,slow,74,high,price,Has quotes from Voltas
+C005,ABB India,manufacturing,Bengaluru,2,120,"1x chiller 100 TR, 4x AHU",None,0,,40000,1300000,1,average,45,medium,price,Price sensitive
+C006,Sun Pharma,pharma,Vadodara,5,150,"1x chiller 150 TR, 5x AHU",Comprehensive,150,2027-06-30,140000,2600000,3,prompt,30,low,uptime,
+C007,Britannia Industries,food_processing,Pune,1,80,"2x AHU, 1x cooling tower",None,0,,15000,450000,1,average,48,high,price,New account
+C008,Fortis Hospitals,hospital,Mumbai,7,300,"2x chiller 150 TR, 10x AHU",Premium,300,2027-09-30,260000,3900000,4,average,38,low,uptime,
+C009,DLF Cyber City,commercial_office,Gurugram,3,350,"3x chiller 100 TR, 60x FCU",Basic,350,2027-02-28,110000,2300000,2,average,44,medium,payment_terms,Wants longer credit
+C010,Bosch India,manufacturing,Bengaluru,4,180,"1x chiller 150 TR, 6x AHU",None,0,,60000,1900000,3,slow,68,medium,price,
+C011,Biocon,pharma,Bengaluru,2,100,"1x chiller 100 TR, 3x AHU",Basic,100,2027-04-30,50000,1400000,1,prompt,27,medium,support,
+C012,Nxtra Data,data_centre,Mumbai,1,300,2x chiller 150 TR,None,0,,0,2900000,1,prompt,30,medium,uptime,New DC; second phase planned
+C013,Lulu Mall,retail_mall,Kochi,5,250,"2x chiller 100 TR, 1x cooling tower",Comprehensive,250,2027-05-31,120000,1200000,2,average,50,medium,price,
+C014,Dr. Reddy's Laboratories,pharma,Hyderabad,3,200,"2x chiller 100 TR, 6x AHU",Comprehensive,200,2027-08-31,170000,2800000,3,prompt,29,low,uptime,
+C015,Snowman Logistics,cold_chain,Chennai,2,90,"3x AHU, 1x cooling tower",None,0,,30000,700000,1,slow,82,high,payment_terms,
+C016,Manipal Hospitals,hospital,Bengaluru,6,180,"1x chiller 150 TR, 5x AHU",Basic,180,2027-01-31,80000,1600000,2,average,46,medium,support,
+C017,Mindspace Business Parks,commercial_office,Hyderabad,2,280,"2x chiller 150 TR, 40x FCU",None,0,,20000,2400000,1,average,40,medium,price,
+C018,Tata Steel,manufacturing,Jamshedpur,9,220,"2x chiller 100 TR, 2x cooling tower",Comprehensive,220,2027-07-31,190000,2200000,3,prompt,26,low,support,Long-standing account
+C019,Taj Hotels,hospitality,Goa,1,120,"1x chiller 100 TR, 30x FCU",None,0,,10000,800000,1,average,47,high,price,
+C020,Tata Electronics,electronics,Dholera,3,500,"3x chiller 150 TR, 12x AHU",Premium,500,2027-10-31,520000,8600000,5,prompt,24,low,uptime,Cleanroom; strategic

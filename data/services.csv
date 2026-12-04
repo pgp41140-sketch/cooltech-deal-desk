@@ -1,0 +1,6 @@
+service_id,name,pricing_basis,list_rate,unit_cost,min_margin_pct,response_hours,includes_parts,resident_technician,visits_per_year
+SV-INSTALL,Installation and commissioning,pct_of_equipment_list,8,5.6,30,,no,no,
+SV-TRAINING,Operator training (1 day),per_day,25000,12000,30,,no,no,
+AMC-BASIC,AMC Basic,per_tr_per_year,1800,1150,20,24,no,no,4
+AMC-COMP,AMC Comprehensive,per_tr_per_year,4200,2830,20,8,yes,no,4
+AMC-PREM,AMC Premium,per_tr_per_year,6500,4600,20,4,yes,yes,12
