@@ -150,9 +150,18 @@ def build_quotation(state: dict) -> dict:
             "total": round(total), "customer": cust["name"], "created_at": datetime.now().isoformat(timespec="seconds")}
 
 
+def demo_inbox() -> str:
+    """One inbox for the whole demo: DEMO_EMAIL, else the Gmail account that sends the mail."""
+    return os.getenv("DEMO_EMAIL") or os.getenv("SMTP_USER") or "procurement@example.com"
+
+
+def procurement_email() -> str:
+    return os.getenv("PROCUREMENT_EMAIL") or demo_inbox()
+
+
 def send_to_procurement(quote: dict, state: dict) -> dict:
     """Email the quotation PDF to the procurement division (or save it to outputs/outbox/ in demo mode)."""
-    to = os.getenv("PROCUREMENT_EMAIL", "procurement@example.com")
+    to = procurement_email()
     sender = os.getenv("MAIL_FROM") or os.getenv("SMTP_USER") or SELLER["email"]
     msg = EmailMessage()
     msg["Subject"] = f"Quotation {quote['number']} for {quote['customer']}: deal accepted"
@@ -194,19 +203,19 @@ def deliver(msg: EmailMessage, stem: str, to: str) -> dict:
 
 
 def issue_documents_node(state: dict) -> dict:
-    """Runs after a WON deal: quotation PDF + email to procurement, then the post-deal action plan
-    PDF + email to the departments. All logged in the audit trail."""
-    from app.tools.action_plan import build_action_plan, public, send_action_plan
+    """Runs after a WON deal: quotation PDF + email to procurement, then the purchase order approval request to
+    the manager. The action plan and the purchase order are created ONLY after the manager approves
+    (purchase_order.decide). All logged in the audit trail."""
     quote = build_quotation(state)
     mail = send_to_procurement(quote, state)
-    ap = build_action_plan(state, quote)
-    ap_mail = send_action_plan(ap, quote)
-    return {"quotation": quote, "email": mail, "action_plan": public(ap), "action_plan_email": ap_mail,
+    from app.tools.purchase_order import request_po_approval
+    po = request_po_approval(state, quote)
+    po_public = {k: po[k] for k in ("token", "status", "links", "created")} | {"email": po["email"]}
+    return {"quotation": quote, "email": mail, "po_request": po_public,
             "audit_log": [{"agent": "documents", "event": "quotation_created", "summary": f"{quote['number']} "
                            f"total {rupees(quote['total'])} incl. GST"},
                           {"agent": "documents", "event": f"email_{mail['status']}",
                            "summary": f"Quotation emailed to procurement ({mail['to']}): {mail['status']}"},
-                          {"agent": "documents", "event": "action_plan_created",
-                           "summary": f"{ap['number']}: {ap['tasks']} tasks across departments, ends {ap['end']}"},
-                          {"agent": "documents", "event": f"action_plan_email_{ap_mail['status']}",
-                           "summary": f"Action plan emailed to departments ({ap_mail['to']}): {ap_mail['status']}"}]}
+                          {"agent": "documents", "event": f"po_approval_email_{po['email']['status']}",
+                           "summary": f"Purchase order approval requested from the manager ({po['email']['to']}): "
+                                      f"{po['email']['status']}. Action plan follows the approval."}]}

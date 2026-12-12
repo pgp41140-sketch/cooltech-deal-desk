@@ -71,9 +71,6 @@ def can_close(state: dict) -> Tuple[bool, str]:
         return False, "buyer has not accepted"
     if not state.get("last_sent_offer"):
         return False, "no offer on the table yet"
-    last_cooltech = next((m for m in reversed(state.get("messages", [])) if m["role"] == "cooltech"), {})
-    if last_cooltech.get("agent") == "input_guard":
-        return False, "last reply was an injection refusal"
     return True, "explicit acceptance of the offer on the table"
 
 

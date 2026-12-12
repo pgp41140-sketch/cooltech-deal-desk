@@ -12,7 +12,6 @@ from pydantic import BaseModel, Field
 
 from app import guardrails as G
 from app.llm import load_prompt, structured_call
-from app.agents.input_guard import last_buyer_text
 from app.schemas import BuyerRequest, CompetitorClaim, EquipmentLine
 
 ITEM_WORDS = {
@@ -43,6 +42,13 @@ class LLMRequest(BaseModel):
     payment_terms_days: Optional[int] = None
     wants_amc_years: Optional[int] = None
     competitor_claims: List[LLMClaim] = Field(default_factory=list)
+
+
+def last_buyer_text(state: dict) -> str:
+    for m in reversed(state.get("messages", [])):
+        if m["role"] == "buyer":
+            return m["text"]
+    return ""
 
 
 def _num(tok: str) -> int:

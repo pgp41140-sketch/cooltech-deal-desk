@@ -6,6 +6,7 @@ from app import settings_store
 from app.agents.buyer_bot import PERSONA_LABELS, PERSONAS
 from app.llm import model_name
 from app.tools import data_loader as dl
+from app.tools.rag import get_policy_rag, save_policy_update, update_prefix, updates_dir
 
 base_css()
 header("🎯 Negotiation Strategy",
@@ -63,5 +64,46 @@ with right, st.container(border=True):
                else "Default settings (not saved yet).")
     st.divider()
     st.caption("Guardrails always apply in every mode: Margin Guard checks every offer, discounts never pass "
-               "the customer's justified ceiling, big deals pause for manager approval, and prompt-injection "
-               "attempts are blocked.")
+               "the customer's justified ceiling, big deals pause for manager approval, and "
+               "competitor claims are checked against the benchmark.")
+
+# ---------------- company policy: live, editable, no rule codes needed ----------------
+st.markdown("### 📜 Company policy (live)")
+rag = get_policy_rag()
+rag.refresh()
+st.caption(f"The agents search {len(rag.chunks)} policy rules, last refreshed {rag.loaded_at}. "
+           "Add or change a rule here in plain English. It is used from the next buyer message, "
+           "with no restart and no rule code needed. Money limits (margin floors, discount caps) "
+           "are still checked in code as a safety net.")
+add_col, list_col = st.columns([3, 2], gap="large")
+with add_col, st.container(border=True):
+    st.markdown("#### Add a policy update")
+    with st.form("policy_add", clear_on_submit=True):
+        title = st.text_input("Title", placeholder="Delivery charges")
+        text = st.text_area("Rules (one per line, plain English)", height=140,
+                            placeholder="- Free delivery within 200 km for orders above ₹20 lakh.\n"
+                                        "- Data centre buyers get a 2-hour response time on the Premium AMC.")
+        if st.form_submit_button("➕ Add to policy", type="primary") and text.strip():
+            save_policy_update(text, st.session_state.get("user", "strategy"), title)
+            st.success("Added. The agents will use it from the next message.")
+    up = st.file_uploader("Or upload a policy file (.md or .txt)", type=["md", "txt"], key="policy_upload")
+    if up is not None and st.button("📤 Add uploaded file", key="policy_upload_btn"):
+        save_policy_update(up.getvalue().decode("utf-8", "ignore"), st.session_state.get("user", "strategy"),
+                           up.name.rsplit(".", 1)[0])
+        st.success(f"Added {up.name}.")
+with list_col, st.container(border=True):
+    st.markdown("#### Policy updates in force")
+    d = updates_dir()
+    files = sorted(d.glob("*.*")) if d.is_dir() else []
+    files = [f for f in files if f.suffix.lower() in (".md", ".txt")]
+    if not files:
+        st.caption("None yet. The base policy (policy.md) applies.")
+    for f in reversed(files):
+        pre = update_prefix(f) + "-"
+        rules = [c for c in rag.chunks if c.rule_id.startswith(pre)]
+        with st.expander(f"{f.stem} ({len(rules)} rules)"):
+            for c in rules:
+                st.markdown(f"**{c.rule_id}** {c.text}")
+            if st.button("🗑️ Remove this update", key=f"rm_{f.name}"):
+                f.unlink(missing_ok=True)
+                st.rerun()

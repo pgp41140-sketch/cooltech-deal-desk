@@ -2,11 +2,10 @@
 
     python run_negotiation.py                       # Buyer Bot (tough_negotiator) vs the deal desk
     python run_negotiation.py --persona service_first   # big deal -> you approve as the manager
-    python run_negotiation.py --persona rule_breaker    # prompt-injection catch
     python run_negotiation.py --you                 # YOU type the buyer's messages
-    python run_negotiation.py --all                 # run all 5 personas, manager auto-approves
+    python run_negotiation.py --all                 # run all 4 personas, manager auto-approves
 
-Personas: tough_negotiator, fake_quote, long_credit, service_first, rule_breaker.
+Personas: tough_negotiator, fake_quote, long_credit, service_first.
 With no API key everything runs in offline rule mode. Add GROQ_API_KEY to .env
 to let the LLM write messages, parse requests and play the buyer.
 """

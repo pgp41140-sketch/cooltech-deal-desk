@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["COOLTECH_LLM"] = "offline"   # deterministic rule mode; LLM paths use a fake model
 import tempfile  # noqa: E402
 os.environ["COOLTECH_OUTPUT_DIR"] = tempfile.mkdtemp(prefix="cooltech_test_out_")   # quotations + outbox
-for _k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"):   # tests never send real email
+for _k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "DEMO_EMAIL"):   # tests never send real email
     os.environ.pop(_k, None)
 
 

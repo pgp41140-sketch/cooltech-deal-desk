@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FA2FF"/><stop offset="1" stop-color="#1E5BD8"/></linearGradient></defs>
+<line x1="100" y1="18" x2="100" y2="44" stroke="#0B2A6B" stroke-width="6" stroke-linecap="round"/>
+<circle cx="100" cy="14" r="11" fill="#38bdf8"><animate attributeName="opacity" values="1;.4;1" dur="1.6s" repeatCount="indefinite"/></circle>
+<rect x="30" y="44" width="140" height="110" rx="34" fill="url(#b)" stroke="#0B2A6B" stroke-width="5"/>
+<rect x="18" y="80" width="16" height="40" rx="8" fill="#0B2A6B"/><rect x="166" y="80" width="16" height="40" rx="8" fill="#0B2A6B"/>
+<rect x="50" y="66" width="100" height="62" rx="24" fill="#0B2A6B"/>
+<ellipse cx="78" cy="96" rx="11" ry="13" fill="#7dd3fc"><animate attributeName="ry" values="13;2;13" dur="4s" keyTimes="0;.05;.1" repeatCount="indefinite"/></ellipse>
+<ellipse cx="122" cy="96" rx="11" ry="13" fill="#7dd3fc"><animate attributeName="ry" values="13;2;13" dur="4s" keyTimes="0;.05;.1" repeatCount="indefinite"/></ellipse>
+<path d="M82 136 q18 14 36 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+<rect x="62" y="158" width="76" height="50" rx="18" fill="url(#b)" stroke="#0B2A6B" stroke-width="5"/>
+<text x="100" y="192" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="#ffffff">AI</text>
+</svg>

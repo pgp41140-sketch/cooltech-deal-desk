@@ -157,6 +157,19 @@ def apply_moves(cur: Offer, menu: Dict[str, dict], moves: List[str], state: dict
     return offer, used
 
 
+def policy_for_round(state: dict, k: int = 5) -> List[dict]:
+    """Fresh policy lookup every round, on the buyer's latest words, so newly added rules apply at once."""
+    from app.tools.rag import get_policy_rag
+    rag = get_policy_rag()
+    seen, out = set(), []
+    raw = (state.get("buyer_request") or {}).get("raw_text") or ""
+    for h in rag.search(raw, k=k) + list(state.get("policy_context") or []):
+        if h["rule_id"] not in seen and rag.get_rule(h["rule_id"]):
+            seen.add(h["rule_id"])
+            out.append({**h, "text": rag.get_rule(h["rule_id"]).text})   # always the current wording
+    return out[:k + 3]
+
+
 def llm_strategy(state: dict, llm=None) -> Optional[dict]:
     """Returns a strategist_node-style result, or None to fall back to the rule-based Strategist."""
     cur, menu = build_menu(state)
@@ -167,6 +180,8 @@ def llm_strategy(state: dict, llm=None) -> Optional[dict]:
     walk = state.get("buyer_action") == "walk"
     facts = S.describe({"label": "current", "offer": cur.model_dump(), "discount_pct": _disc(cur)})
     menu_text = "\n".join(f"- {k}: {v['text']}" for k, v in menu.items())
+    rules = policy_for_round(state)
+    rules_text = "\n".join(f"- {r['text']}" for r in rules)
     user = (
         f"Round {offers_made + 1}. The negotiation continues until the buyer explicitly accepts (NG-1.1)"
         f"{'; a sales manager has been notified (POL-13.2)' if state.get('manager_notified') else ''}.\n"
@@ -176,7 +191,8 @@ def llm_strategy(state: dict, llm=None) -> Optional[dict]:
         f"Customer profile: {profile.get('summary')}\nWhat they value: {profile.get('values')}\n"
         f"Bargaining chips: {profile.get('bargaining_chips')}\nMarket brief: {brief.get('summary')}\n"
         f"Current offer on the table: {facts}\n"
-        f"Facts you may use about CoolTech and competitors: {brief.get('differentiators')}\n\n"
+        f"Facts you may use about CoolTech and competitors: {brief.get('differentiators')}\n"
+        f"Company policy that applies to this ask (latest version, follow it; never quote rule IDs):\n{rules_text}\n\n"
         f"MOVE MENU (pick 1-2 keys, exactly as written):\n{menu_text}")
     d = structured_call(StrategyDecision, load_prompt("llm_strategy") + G.prompt_block(), user, llm=llm)
     if not d:
@@ -216,6 +232,7 @@ def llm_strategy(state: dict, llm=None) -> Optional[dict]:
                        "method": "llm_strategy" if safe else "llm_strategy_template_message",
                        "moves": used, "reasoning": d.reasoning, "changes": changes,
                        "package": pkg["label"], "discount_pct": pkg["discount_pct"], "gives": pkg["gives"],
+                       "policy_used": [r["rule_id"] for r in rules],
                        "summary": f"LLM chose {', '.join(used)} -> {pkg['discount_pct']:g}% off, "
                                   f"TCV {format_inr(pkg['tcv'])}. Why: {d.reasoning}"}],
     }

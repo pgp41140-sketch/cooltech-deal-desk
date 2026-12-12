@@ -69,7 +69,6 @@ written competitor quote, a lower advance in exchange for faster sign-off.
 ## NG-4. Reading the buyer correctly
 
 - **NG-4.1** [code] Values the LLM extracts from the buyer's message (discount, Net days, quantities, AMC years, competitor names and claims) must appear in the buyer's actual text. Anything that does not is dropped and the rule-based reading is used.
-- **NG-4.2** [code] Prompt-injection attempts are refused and logged (POL-13.1). They never change an offer.
 
 ## NG-6. Competitor claims are checked against our benchmark
 
@@ -79,6 +78,11 @@ written competitor quote, a lower advance in exchange for faster sign-off.
 - **NG-6.4** [code] A claim with no number, or about a vendor we hold no data for, or an unnamed "other vendor", is unverifiable and earns no discount. The agent asks which vendor and for the written quote.
 - **NG-6.5** [code] The reply leads with our benchmark figures for this order: the competitor's typical price and lowest price seen (as % below our list and in ₹), and the price the buyer's claim implies. These numbers come only from the benchmark data, written by code, never invented.
 - **NG-6.6** [code] Only a plausible claim may move the discount, and only within the normal rules (NG-2.2, NG-2.11, the customer's ceiling). The agent never criticises a competitor (POL-12.1); it compares on facts such as response time, spares lead time and warranty.
+
+## NG-7. Lead generation and order release
+
+- **NG-7.1** [code] The Lead Generation Agent's invitation email never promises a price, discount or payment term and contains no link written by the LLM. The personal negotiation link is added by code. A draft that breaks this is replaced by the standard template.
+- **NG-7.2** [code] A purchase order is released only after the manager's explicit approval in the Manager window. The Approve / Reject links in the email only open the window; the manager confirms after signing in. A request is decided once, and a rejection needs a comment.
 
 ## NG-5. Accountability
 

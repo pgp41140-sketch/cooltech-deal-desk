@@ -4,6 +4,11 @@ Run:  streamlit run ui/main.py
 
 - Sales Negotiation     (no login)  -> negotiation chat, using the saved strategy settings
 - Negotiation Strategy  (login)     -> choose strategy, buyer mode and persona
+- Manager Approvals     (login)     -> approve purchase orders and negotiation exceptions
+- (no parameters) / ?page=site     -> public CoolTech website, opens first; sign-up / login pop-up
+- ?page=desk                        -> Deal Desk sign-in (linked from the website), staff pages above
+- ?invite=<token>                   -> buyer negotiation opened from the lead email
+- ?po=<token>&decision=approve      -> manager's email link: one-click purchase order decision
 """
 import base64
 import sys
@@ -24,6 +29,7 @@ BLURBS = {
     "sales": "Run the live negotiation with the buyer. The AI agents negotiate inside company policy and "
              "issue the quotation when the buyer accepts.",
     "strategy": "Choose how the agents negotiate: LLM or fixed rules, a Buyer Bot persona or a live buyer.",
+    "manager": "Decide exceptions from live negotiations and track purchase orders (approved from the email).",
 }
 
 
@@ -39,7 +45,8 @@ def login_css() -> None:
 }}
 [data-testid="stHeader"] {{background: transparent;}}
 [data-testid="stApp"] *:not([data-testid="stIconMaterial"]) {{font-family: 'Poppins', 'Segoe UI', sans-serif;}}
-.block-container {{padding-top: 3rem; max-width: 1100px;}}
+.block-container {{padding-top: 3rem; max-width: 1250px;}}
+.site-link {{text-align:center; margin-top:1.2rem;}} .site-link a {{color:#bfe0ff;}}
 .hero {{text-align: center; color: #eaf3ff; margin-bottom: 1.6rem;}}
 .hero .badge {{display: inline-block; padding: .3rem .9rem; border-radius: 999px; font-size: .78rem;
   letter-spacing: .08em; text-transform: uppercase; background: rgba(127,195,255,.16);
@@ -51,13 +58,14 @@ def login_css() -> None:
 .chips {{display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem;}}
 .chips span {{padding: .35rem .8rem; border-radius: 10px; font-size: .8rem; color: #dcecff;
   background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);}}
-.st-key-card_sales, .st-key-card_strategy {{
+.st-key-card_sales, .st-key-card_strategy, .st-key-card_manager {{
   background: linear-gradient(160deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.07) 100%);
   border: 1px solid rgba(191,224,255,.35); border-radius: 24px; padding: 1.6rem 1.6rem 1.2rem;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 20px 50px rgba(2,12,35,.45); min-height: 390px;}}
-.st-key-card_sales h3, .st-key-card_strategy h3 {{color: #ffffff; font-weight: 600; margin-bottom: .2rem;}}
-.st-key-card_sales p, .st-key-card_strategy p, .st-key-card_sales label, .st-key-card_strategy label {{color: #d6e7fb !important;}}
+.st-key-card_sales h3, .st-key-card_strategy h3, .st-key-card_manager h3 {{color: #ffffff; font-weight: 600; margin-bottom: .2rem;}}
+.st-key-card_sales p, .st-key-card_strategy p, .st-key-card_manager p, .st-key-card_sales label,
+.st-key-card_strategy label, .st-key-card_manager label {{color: #d6e7fb !important;}}
 .card-icon {{width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center;
   justify-content: center; font-size: 1.6rem; margin-bottom: .8rem;
   background: linear-gradient(135deg, #1e6fd9, #7fc3ff); box-shadow: 0 8px 20px rgba(30,111,217,.45);}}
@@ -86,7 +94,7 @@ def login_page():
   <div class="chips"><span>LangGraph multi-agent</span><span>Policy RAG guardrails</span>
   <span>Manager approval</span><span>Auto quotation PDF</span></div>
 </div>""", unsafe_allow_html=True)
-    left, right = st.columns(2, gap="large")
+    left, mid, right = st.columns(3, gap="medium")
     with left, st.container(key="card_sales"):
         st.markdown(f"<div class='card-icon'>🤝</div><h3>{ROLES['sales']['title']}</h3>"
                     f"<p>{BLURBS['sales']}</p><div class='card-note'>No login needed.</div>",
@@ -94,29 +102,39 @@ def login_page():
         if st.button("Open Sales Negotiation  →", type="primary", use_container_width=True, key="open_sales"):
             st.session_state.role, st.session_state.user = "sales", "sales"
             st.rerun()
-    with right, st.container(key="card_strategy"):
-        st.markdown(f"<div class='card-icon'>🎯</div><h3>{ROLES['strategy']['title']}</h3>"
-                    f"<p>{BLURBS['strategy']}</p>", unsafe_allow_html=True)
-        with st.form("login_strategy"):
-            user = st.text_input("Login ID", key="u_strategy")
-            pw = st.text_input("Password", type="password", key="p_strategy")
-            if st.form_submit_button("Sign in  →", type="primary", use_container_width=True):
-                if check_login("strategy", user, pw):
-                    st.session_state.role, st.session_state.user = "strategy", user.strip()
-                    st.rerun()
-                else:
-                    st.error("Wrong login ID or password.")
-        u, p = credentials("strategy")
-        st.markdown(f"<div class='card-footer'>Demo login · ID <code>{u}</code> · Password <code>{p}</code></div>",
-                    unsafe_allow_html=True)
+    for col, role in ((mid, "strategy"), (right, "manager")):
+        with col, st.container(key=f"card_{role}"):
+            st.markdown(f"<div class='card-icon'>{ROLES[role]['icon']}</div><h3>{ROLES[role]['title']}</h3>"
+                        f"<p>{BLURBS[role]}</p>", unsafe_allow_html=True)
+            with st.form(f"login_{role}"):
+                user = st.text_input("Login ID", key=f"u_{role}")
+                pw = st.text_input("Password", type="password", key=f"p_{role}")
+                if st.form_submit_button("Sign in  →", type="primary", use_container_width=True):
+                    if check_login(role, user, pw):
+                        st.session_state.role, st.session_state.user = role, user.strip()
+                        st.rerun()
+                    else:
+                        st.error("Wrong login ID or password.")
+            u, p = credentials(role)
+            st.markdown(f"<div class='card-footer'>Demo login · ID <code>{u}</code> · Password <code>{p}</code></div>",
+                        unsafe_allow_html=True)
     st.markdown(f"<div class='foot'>⚠️ {DISCLAIMER}</div>", unsafe_allow_html=True)
 
 
+qp = st.query_params
 role = st.session_state.get("role")
-if role == "sales":
+if qp.get("invite"):
+    pages = [st.Page("views/portal.py", title="CoolTech AI Deal Desk", icon="❄️", default=True)]
+elif qp.get("po"):
+    pages = [st.Page("views/po_decision.py", title="Purchase order approval", icon="👔", default=True)]
+elif qp.get("page") != "desk" and (qp.get("page") == "site" or not role):
+    pages = [st.Page("views/site.py", title="CoolTech Engineering", icon="❄️", default=True)]
+elif role == "sales":
     pages = [st.Page("views/deal_desk.py", title="Sales Negotiation", icon="🤝", default=True)]
 elif role == "strategy":
     pages = [st.Page("views/strategy.py", title="Negotiation Strategy", icon="🎯", default=True)]
+elif role == "manager":
+    pages = [st.Page("views/manager.py", title="Manager Approvals", icon="👔", default=True)]
 else:
     pages = [st.Page(login_page, title="Sign in", icon="🔐", default=True)]
 st.navigation(pages, position="hidden").run()

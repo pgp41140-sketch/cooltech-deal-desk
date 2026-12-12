@@ -13,6 +13,13 @@ from app import settings_store
 APP = str(Path(__file__).resolve().parents[1] / "ui" / "main.py")
 CREDS = {"strategy": ("strategy", "strategy@123")}
 
+def desk_app(t=120):
+    """Staff start page (the website opens at the bare address; staff sign in at ?page=desk)."""
+    at = AppTest.from_file(APP, default_timeout=t)
+    at.query_params["page"] = "desk"
+    return at.run()
+
+
 
 @pytest.fixture(autouse=True)
 def tmp_settings(tmp_path, monkeypatch):
@@ -20,7 +27,7 @@ def tmp_settings(tmp_path, monkeypatch):
 
 
 def login(role, pw=None):
-    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = desk_app(120)
     user, good = CREDS[role]
     at.text_input(key=f"u_{role}").input(user)
     at.text_input(key=f"p_{role}").input(pw or good)
@@ -29,7 +36,7 @@ def login(role, pw=None):
 
 
 def open_sales():
-    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = desk_app(120)
     at.button(key="open_sales").click().run()
     return at
 
@@ -54,7 +61,7 @@ def run_bot_rounds(at):
 
 
 def test_start_page_has_two_cards_and_strategy_login_in_footer():
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = desk_app(60)
     assert not at.exception
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     for title in ("Sales Negotiation", "Negotiation Strategy"):
@@ -108,7 +115,7 @@ def test_strategy_settings_drive_sales_page_big_deal_approval():
     assert not sales.exception and any("WON" in s.value for s in sales.success)
 
 
-def test_live_buyer_mode_from_strategy_and_injection_is_blocked():
+def test_live_buyer_mode_from_strategy():
     settings_store.save({"strategy": "rules", "buyer_mode": "human"}, "strategy")
     at = open_sales()
     at.button(key="start_btn").click().run()
@@ -116,8 +123,8 @@ def test_live_buyer_mode_from_strategy_and_injection_is_blocked():
     at.chat_input[0].set_value("We need 3 cooling towers, 15% off").run()
     assert at.selectbox(key="sales_customer").disabled            # locked once the negotiation starts
     assert not at.exception and len(at.chat_message) >= 2
-    [b for b in at.button if "injection" in b.label][0].click().run()
-    assert any("prompt-injection" in e.value for e in at.error)
+    at.chat_input[0].set_value("Can you do Net 45?").run()
+    assert not at.exception and len(at.chat_message) >= 4
 
 
 def test_changed_settings_show_notice_on_running_negotiation():

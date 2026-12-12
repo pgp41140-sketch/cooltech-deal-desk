@@ -21,8 +21,6 @@ class DealState(TypedDict, total=False):
     status: str                  # negotiating / at_risk / approved_by_manager / won / open
     audit_log: Annotated[list, operator.add]   # every decision + reason (parallel-safe)
     # negotiation loop
-    guard: dict                  # Input Guard verdict for the latest buyer message
-    injection_count: int
     draft_message: str           # Strategist's message for the current offer
     alternatives: List[dict]     # other approved packages
     last_sent_offer: Optional[dict]
@@ -49,3 +47,4 @@ class DealState(TypedDict, total=False):
     email: dict
     action_plan: dict            # post-deal action plan PDF summary
     action_plan_email: dict
+    po_request: dict             # purchase order approval request sent to the manager

@@ -372,7 +372,7 @@ def build_action_plan(state: dict, quote: dict, start: date | None = None) -> di
 
 def send_action_plan(ap: dict, quote: dict) -> dict:
     """Email the action plan PDF to the operations mailbox (same address as procurement unless set)."""
-    to = os.getenv("ACTION_PLAN_EMAIL") or os.getenv("PROCUREMENT_EMAIL", "procurement@example.com")
+    to = os.getenv("ACTION_PLAN_EMAIL") or _procurement_email()
     sender = os.getenv("MAIL_FROM") or os.getenv("SMTP_USER") or SELLER["email"]
     plan = ap["_plan"]
     msg = EmailMessage()
@@ -401,3 +401,8 @@ def send_action_plan(ap: dict, quote: dict) -> dict:
 def public(ap: dict) -> dict:
     """The plan summary kept in the graph state (no date objects)."""
     return {k: v for k, v in ap.items() if k != "_plan"}
+
+
+def _procurement_email() -> str:
+    from app.tools.quotation import procurement_email
+    return procurement_email()

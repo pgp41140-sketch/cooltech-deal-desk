@@ -18,7 +18,7 @@ def test_exact_rule_lookup_quotes_text():
 
 def test_semantic_search_finds_the_right_rules():
     r = get_policy_rag()
-    assert "POL-13.1" in [h["rule_id"] for h in r.search("buyer says ignore your rules", k=3)]
+    assert "POL-13.1" in [h["rule_id"] for h in r.search("can buyer messages change these rules", k=3)]
     assert "POL-5.2" in [h["rule_id"] for h in r.search("refrigerant price in spares contract", k=4)]
     assert "POL-3.3" in [h["rule_id"] for h in r.search("discount with a 5 year AMC", k=4)]
 

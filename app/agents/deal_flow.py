@@ -159,7 +159,7 @@ def route_after_manager_review(state: dict) -> str:
     approved = state["human_decision"].get("approved")
     if state["human_decision"].get("reason") == "deal_size":
         return "close_deal" if approved else "send_message"
-    return "send_message" if approved else "input_guard"
+    return "send_message" if approved else "parser"
 
 
 def route_after_human(state: dict) -> str:
@@ -172,7 +172,6 @@ def close_deal_node(state: dict) -> dict:
     offer = state.get("last_sent_offer")
     req = state.get("buyer_request") or {}
     summary = {"status": status, "rounds": state.get("round", 0),
-               "injections_blocked": state.get("injection_count", 0),
                "escalations": sum(1 for e in state.get("audit_log", []) if e["agent"] == "human_approval"),
                # the moment the negotiation ended: the quotation and action plan are dated from here
                "closed_at": datetime.now().isoformat(timespec="seconds")}
@@ -190,8 +189,7 @@ def close_deal_node(state: dict) -> dict:
             "recurring_revenue_locked": round(recurring),
             "text": (f"{status.upper()} after {summary['rounds']} round{'s' if summary['rounds'] != 1 else ''}. Final: {final_disc:g}% off equipment, "
                      f"TCV {format_inr(deal.tcv)}, blended margin {deal.blended_margin_pct:.1f}%, "
-                     f"{format_inr(recurring)} of AMC and spares revenue locked in. "
-                     f"Injection attempts blocked: {summary['injections_blocked']}."),
+                     f"{format_inr(recurring)} of AMC and spares revenue locked in."),
         })
     else:
         summary["text"] = f"{status.upper()} after {summary['rounds']} rounds with no offer accepted."

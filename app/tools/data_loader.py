@@ -1,4 +1,5 @@
 """Loads the CoolTech data pack (CSV files) once and caches it."""
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -24,8 +25,19 @@ def services() -> pd.DataFrame:
     return _load("services.csv").set_index("service_id")
 
 
+def prospects_path() -> Path:
+    """New companies that came in through the public website (Lead Generation Agent)."""
+    return Path(os.getenv("COOLTECH_OUTPUT_DIR", DATA_DIR.parent / "outputs")) / "portal" / "prospects.csv"
+
+
 def customers() -> pd.DataFrame:
-    return _load("customers.csv").set_index("customer_id")
+    df = _load("customers.csv")
+    p = prospects_path()
+    if p.exists():
+        extra = pd.read_csv(p)
+        if len(extra):
+            df = pd.concat([df, extra[~extra["customer_id"].isin(df["customer_id"])]], ignore_index=True)
+    return df.set_index("customer_id")
 
 
 def competitors() -> pd.DataFrame:

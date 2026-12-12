@@ -1,7 +1,10 @@
 .env
-.venv/
 .chroma/
 __pycache__/
 .pytest_cache/
 settings/
 outputs/
+.venv/
+venv/
+chroma_db/
+*.eml
